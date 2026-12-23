@@ -1,0 +1,187 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Сравни числата</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* Идея: голяма дъска за класа – две числа, десетична рамка под тях, крокодилче, което се отваря към по-голямото */
+:root{
+  --bg:#eaf6ef; --card:#ffffff; --ink:#12332a; --muted:#4d6b60; --line:#b9d8c8;
+  --croc:#2f9e5b; --croc-d:#1f7a43; --mouth:#c2412d; --accent:#f08a24; --accent-ink:#2b1500;
+  --ok:#1f8a4c; --bad:#c2412d; --dot:#2f9e5b; --dot-off:#d5e8dd;
+  --font:"Nunito",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1f19; --card:#17302a; --ink:#e8f5ee; --muted:#9cbcae; --line:#2c4c40;
+    --croc:#4cc27c; --croc-d:#2f9e5b; --mouth:#e0614d; --accent:#f5a04a; --accent-ink:#2b1500;
+    --ok:#5fd493; --bad:#ff8a78; --dot:#4cc27c; --dot-off:#27453a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1f19; --card:#17302a; --ink:#e8f5ee; --muted:#9cbcae; --line:#2c4c40;
+  --croc:#4cc27c; --croc-d:#2f9e5b; --mouth:#e0614d; --accent:#f5a04a; --accent-ink:#2b1500;
+  --ok:#5fd493; --bad:#ff8a78; --dot:#4cc27c; --dot-off:#27453a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);margin:0;
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.col{display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(1.5rem,4.5vw,2.2rem);font-weight:900;margin:0;text-wrap:balance}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:1rem}
+.modes{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.modes button{font:inherit;font-weight:800;border:0;background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--croc);color:#fff}
+.modes button:focus-visible,.ans button:focus-visible,.next:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ask{font-size:clamp(1.05rem,2.6vw,1.35rem);font-weight:800;margin:0;color:var(--muted);text-wrap:balance}
+.stage{display:grid;grid-template-columns:1fr minmax(90px,1.1fr) 1fr;gap:clamp(8px,2vw,20px);align-items:center}
+.num{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:clamp(10px,2.4vw,20px);
+  display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.big{font-size:clamp(3.2rem,15vw,7.5rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(3px,.8vw,7px);width:100%;max-width:200px}
+.frame i{aspect-ratio:1;border-radius:50%;background:var(--dot-off);display:block}
+.frame i.on{background:var(--dot)}
+.mid{display:flex;align-items:center;justify-content:center;min-height:130px;min-width:0}
+.q{font-size:clamp(3.4rem,13vw,6.5rem);font-weight:900;color:var(--muted);opacity:.55}
+.sign{font-size:clamp(3.6rem,14vw,6.5rem);font-weight:900;color:var(--ok)}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2vw,16px)}
+.ans button{font:inherit;font-weight:900;font-size:clamp(2.4rem,9vw,4rem);line-height:1;padding:14px 8px;border-radius:20px;
+  border:3px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ans button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ans button small{display:block;font-size:clamp(.8rem,2.3vw,1.05rem);font-weight:800;margin-top:6px}
+.ans button:disabled{opacity:.45;cursor:default}
+.ans button.wrong{animation:shake .35s;background:transparent;color:var(--bad);border-color:var(--bad)}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.fb{min-height:3.2em;font-size:clamp(1.05rem,2.8vw,1.4rem);font-weight:800;text-wrap:balance}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.next{font:inherit;font-weight:900;font-size:1.2rem;padding:12px 26px;border-radius:999px;border:0;background:var(--croc);color:#fff;cursor:pointer;align-self:flex-start}
+.next[hidden]{display:none}
+.end{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.end h2{margin:0;font-size:clamp(1.6rem,5vw,2.4rem)}
+.stars{font-size:2.4rem;letter-spacing:.2em;color:var(--accent)}
+.hint{color:var(--muted);font-size:.95rem;margin:0}
+@media (prefers-reduced-motion:reduce){.ans button.wrong{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Сравни числата</h1>
+    <div class="meta">
+      <div class="modes" role="group" aria-label="Режим на играта">
+        <button type="button" id="m10" aria-pressed="true">С числото 10</button>
+        <button type="button" id="mAll" aria-pressed="false">Числа 1–10</button>
+      </div>
+      <span class="pill" id="prog">Въпрос 1 от 10</span>
+      <span class="pill" id="score">Верни: 0</span>
+    </div>
+  </header>
+
+  <div id="game" class="col">
+    <p class="ask">Кое число е по-голямо? Сравни числата и избери знака.</p>
+    <div class="stage">
+      <div class="num"><div class="big" id="nA">7</div><div class="frame" id="fA" aria-hidden="true"></div></div>
+      <div class="mid" id="mid"><span class="q" id="q">?</span></div>
+      <div class="num"><div class="big" id="nB">10</div><div class="frame" id="fB" aria-hidden="true"></div></div>
+    </div>
+    <div class="ans" id="ans">
+      <button type="button" data-s="<" aria-label="по-малко">&lt;<small>по-малко</small></button>
+      <button type="button" data-s="=" aria-label="равно">=<small>равно</small></button>
+      <button type="button" data-s=">" aria-label="по-голямо">&gt;<small>по-голямо</small></button>
+    </div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <button type="button" class="next" id="next" hidden>Следващо</button>
+    <p class="hint">Помощ: знакът е отворен към по-голямото число.</p>
+  </div>
+
+  <div id="end" class="end" hidden>
+    <h2>Браво!</h2>
+    <div class="stars" id="stars" aria-hidden="true"></div>
+    <div id="endtxt" style="font-size:1.3rem;font-weight:800"></div>
+    <button type="button" class="next" id="again" style="align-self:center">Играй пак</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TOTAL = 10, mode = '10', round = 0, correct = 0, a = 0, b = 0, firstTry = true, done = false, last = '';
+  var $ = function(id){return document.getElementById(id)};
+  var nA=$('nA'), nB=$('nB'), fA=$('fA'), fB=$('fB'), mid=$('mid'), fb=$('fb'), nextBtn=$('next'), ans=$('ans');
+
+  function rnd(n){ return 1 + Math.floor(Math.random()*n); }
+  function pair(){
+    var x, y, key, tries = 0;
+    do {
+      if (mode === '10') { x = 10; y = rnd(10); if (Math.random() < .5) { var t = x; x = y; y = t; } }
+      else { x = rnd(10); y = (Math.random() < .15) ? x : rnd(10); }
+      key = x + ',' + y; tries++;
+    } while (key === last && tries < 20);
+    last = key; return [x, y];
+  }
+  function frame(el, n){
+    el.innerHTML = '';
+    for (var i = 0; i < 10; i++){ var d = document.createElement('i'); if (i < n) d.className = 'on'; el.appendChild(d); }
+  }
+  function setStats(){
+    $('prog').textContent = 'Въпрос ' + Math.min(round, TOTAL) + ' от ' + TOTAL;
+    $('score').textContent = 'Верни: ' + correct;
+  }
+  function newRound(){
+    round++; var p = pair(); a = p[0]; b = p[1]; firstTry = true; done = false;
+    nA.textContent = a; nB.textContent = b; frame(fA, a); frame(fB, b);
+    mid.innerHTML = '<span class="q" id="q">?</span>';
+    fb.textContent = ''; fb.className = 'fb'; nextBtn.hidden = true;
+    Array.prototype.forEach.call(ans.children, function(btn){ btn.disabled = false; btn.classList.remove('wrong'); });
+    setStats();
+  }
+  function word(s){ return s === '<' ? 'по-малко' : s === '>' ? 'по-голямо' : 'равно'; }
+  function truth(){ return a < b ? '<' : a > b ? '>' : '='; }
+  function explain(){
+    if (a === b) return a + ' = ' + b + '. Двете порции са еднакви.';
+    if (a < b) return a + ' < ' + b + '. ' + a + ' е по-малко от ' + b + '.';
+    return a + ' > ' + b + '. ' + a + ' е по-голямо от ' + b + '.';
+  }
+  ans.addEventListener('click', function(e){
+    var btn = e.target.closest('button'); if (!btn || done) return;
+    var s = btn.getAttribute('data-s');
+    if (s === truth()){
+      done = true;
+      if (firstTry) correct++;
+      mid.innerHTML = '<span class="sign">' + (s === '<' ? '&lt;' : s === '>' ? '&gt;' : '=') + '</span>';
+      fb.className = 'fb ok'; fb.textContent = 'Браво! ' + explain();
+      Array.prototype.forEach.call(ans.children, function(x){ x.disabled = true; });
+      nextBtn.textContent = round >= TOTAL ? 'Резултат' : 'Следващо'; nextBtn.hidden = false; nextBtn.focus();
+      setStats();
+    } else {
+      firstTry = false; btn.classList.add('wrong');
+      fb.className = 'fb bad';
+      fb.textContent = 'Опитай пак. Погледни кое число е по-голямо: ' + (a === b ? 'двете са еднакви.' : (a > b ? a : b) + '.');
+    }
+  });
+  nextBtn.addEventListener('click', function(){
+    if (round >= TOTAL) finish(); else newRound();
+  });
+  function finish(){
+    $('game').hidden = true; $('end').hidden = false;
+    var st = correct >= 9 ? 3 : correct >= 6 ? 2 : 1, s = '';
+    for (var i = 0; i < 3; i++) s += i < st ? '★' : '☆';
+    $('stars').textContent = s;
+    $('endtxt').textContent = 'Верни от първия опит: ' + correct + ' от ' + TOTAL;
+  }
+  function start(){
+    round = 0; correct = 0; last = '';
+    $('end').hidden = true; $('game').hidden = false; newRound();
+  }
+  $('again').addEventListener('click', start);
+  function setMode(m){
+    mode = m; $('m10').setAttribute('aria-pressed', m === '10'); $('mAll').setAttribute('aria-pressed', m === 'all'); start();
+  }
+  $('m10').addEventListener('click', function(){ setMode('10'); });
+  $('mAll').addEventListener('click', function(){ setMode('all'); });
+  start();
+})();
+</script>
+
+</body></html>
