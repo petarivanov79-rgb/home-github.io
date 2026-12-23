@@ -1,0 +1,223 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Звукарче</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@600;700&display=swap">
+<style>
+/* Layout: slim header with star score, four game tabs, one large centered play card. Letters are big coloured tiles. */
+:root{
+  --bg:#EAF3FF; --surface:#FFFFFF; --ink:#18264A; --muted:#51618A; --line:#C9D8F2;
+  --accent:#E04437; --on-accent:#FFFFFF; --good:#168A5C; --bad:#D6453B; --sun:#FFC83D; --soft:#DCE9FC;
+  --font-d:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-b:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1633; --surface:#19234A; --ink:#EEF2FF; --muted:#A9B6DB; --line:#2E3C6B;
+    --accent:#E04437; --good:#35C58A; --bad:#FF7468; --soft:#243160; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1633; --surface:#19234A; --ink:#EEF2FF; --muted:#A9B6DB; --line:#2E3C6B;
+  --accent:#E04437; --good:#35C58A; --bad:#FF7468; --soft:#243160; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:18px;line-height:1.4;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-d);font-weight:800;font-size:clamp(28px,6vw,40px);margin:0;letter-spacing:-.5px;text-wrap:balance}
+h1 span{color:var(--accent)}
+.score{font-family:var(--font-d);font-weight:700;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 16px;display:flex;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{color:#C98A00;font-size:1.1em}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .score b{color:var(--sun)}}
+:root[data-theme="dark"] .score b{color:var(--sun)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+nav button{font:inherit;font-family:var(--font-d);font-weight:700;font-size:15px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-width:0;line-height:1.2}
+nav button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px;color:var(--ink)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.hint{color:var(--muted);margin:0;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{font-family:var(--font-d);font-weight:700;font-size:17px;border:0;border-radius:14px;padding:12px 20px;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--good)}
+.dots i.cur{background:var(--sun);outline:2px solid var(--ink)}
+/* letter board */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.lt{font-family:var(--font-d);border:0;border-radius:20px;background:var(--c);color:#fff;padding:14px 8px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.lt .big{font-size:56px;font-weight:800;line-height:1}
+.lt .snd{font-size:17px;font-weight:600;opacity:.95;letter-spacing:2px}
+.lt.sel{outline:4px solid var(--ink);outline-offset:3px}
+.demo{display:flex;align-items:center;gap:16px;background:var(--soft);border-radius:18px;padding:14px 18px;min-height:92px}
+.demo .pic{font-size:54px;line-height:1}
+.demo .w{font-family:var(--font-d);font-size:clamp(26px,6vw,36px);font-weight:700;letter-spacing:2px}
+.demo mark{background:none;color:var(--accent);font-weight:800}
+/* play */
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.pic-big{font-size:clamp(84px,22vw,120px);line-height:1}
+.word{font-family:var(--font-d);font-weight:700;font-size:clamp(26px,6vw,34px);letter-spacing:3px}
+.q{font-family:var(--font-d);font-weight:700;font-size:20px;margin:0;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.opt{font-family:var(--font-d);font-weight:800;font-size:clamp(36px,10vw,52px);border:0;border-radius:18px;background:var(--c);color:#fff;padding:14px 0;cursor:pointer;min-width:0}
+.opt[disabled]{opacity:.35;cursor:default}
+.opt.right{outline:5px solid var(--good);outline-offset:2px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{width:clamp(48px,13vw,64px);height:clamp(58px,15vw,76px);border:3px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:800;font-size:clamp(30px,8vw,42px);color:#fff}
+.slot.full{border:3px solid transparent;background:var(--c)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tile{font-family:var(--font-d);font-weight:800;font-size:clamp(32px,9vw,44px);width:clamp(54px,15vw,72px);height:clamp(60px,16vw,80px);border:0;border-radius:16px;background:var(--c);color:#fff;cursor:pointer}
+.tile[disabled]{opacity:.2;cursor:default}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{aspect-ratio:1;border:0;border-radius:16px;cursor:pointer;font-family:var(--font-d);font-weight:800;font-size:clamp(34px,10vw,52px);background:var(--ink);color:var(--bg);min-width:0;max-width:100%}
+.mc.up{background:var(--c);color:#fff}
+.mc.done{background:var(--c);color:#fff;opacity:.45}
+.end{align-items:center;text-align:center}
+.end .big{font-family:var(--font-d);font-weight:800;font-size:clamp(34px,9vw,52px)}
+.end .stars{font-size:40px;letter-spacing:4px}
+@media (max-width:480px){nav button{font-size:13px;padding:9px 2px}.card{padding:16px}.opts{gap:8px}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Звук<span>арче</span></h1>
+    <div class="score" aria-live="polite"><span>Звезди</span><b id="stars">0</b></div>
+  </header>
+  <nav id="nav" aria-label="Игри" hidden></nav>
+  <div class="note" id="note" hidden>На това устройство няма български глас, затова думите не се произнасят. Прочетете ги заедно с детето. Български глас се добавя от настройките за говор на телефона или компютъра.</div>
+  <main id="main"></main>
+</div>
+
+<script>
+var LETTERS=[
+ {u:'А',l:'а',s:'ааа',c:'#D8402F'},
+ {u:'М',l:'м',s:'ммм',c:'#2F63DB'},
+ {u:'Н',l:'н',s:'ннн',c:'#178A5E'},
+ {u:'И',l:'и',s:'иии',c:'#7B45D1'},
+ {u:'Е',l:'е',s:'еее',c:'#C4640A'},
+ {u:'Л',l:'л',s:'ллл',c:'#0B7F93'},
+ {u:'О',l:'о',s:'ооо',c:'#B82E8C'},
+ {u:'Р',l:'р',s:'ррр',c:'#4A741A'}
+];
+var COLOR={};LETTERS.forEach(function(x){COLOR[x.u]=x.c;});
+var FIRST=[
+ ['АНАНАС','🍍'],['АВТОБУС','🚌'],['МОРЕ','🌊'],['МИШКА','🐭'],
+ ['НОС','👃'],['НОСОРОГ','🦏'],['ИГЛА','🪡'],['ИГРА','🎲'],
+ ['ЕЛХА','🎄'],['ЕЛЕН','🦌'],['ЛИМОН','🍋'],['ЛАМА','🦙'],
+ ['ОРЕЛ','🦅'],['ОБЛАК','☁️'],['РИБА','🐟'],['РАК','🦀']
+];
+var BUILD=[['МАМА','👩'],['ЛАМА','🦙'],['МОРЕ','🌊'],['ЛИМОН','🍋'],['ОРЕЛ','🦅'],['МИЛО','🧼'],['НОРА','🕳️'],['МЕЛ','✏️']];
+var VIEWS=[['letters','Буквите'],['first','Първи звук'],['build','Сглоби думата'],['pairs','Двойки']];
+var stars=0,view='letters',sel=0,G={};
+
+function $(id){return document.getElementById(id);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var BG=null;
+function pickVoice(){try{var v=window.speechSynthesis.getVoices()||[];BG=v.filter(function(x){return /^bg/i.test(x.lang);})[0]||null;}catch(e){BG=null;}var n=$('note');if(n)n.hidden=!!BG;}
+function say(t){if(!BG)return;try{var s=window.speechSynthesis;s.cancel();var u=new SpeechSynthesisUtterance(t);u.voice=BG;u.lang=BG.lang;u.rate=.8;s.speak(u);}catch(e){}}
+function addStar(n){stars+=n||1;$('stars').textContent=stars;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function dots(total,idx){var h='';for(var i=0;i<total;i++)h+='<i class="'+(i<idx?'on':i===idx?'cur':'')+'"></i>';return '<div class="dots" aria-hidden="true">'+h+'</div>';}
+function endCard(score,total,again){
+  var s=score>=total*0.8?3:score>=total*0.5?2:1,st='';for(var i=0;i<3;i++)st+=i<s?'★':'☆';
+  return '<div class="card end"><div class="stars" style="color:#E3A200">'+st+'</div><div class="big">Браво!</div><p class="hint">Верни отговори: '+score+' от '+total+'</p><button class="btn" id="again">Играй пак</button></div>';
+}
+
+function nav(){
+  $('nav').innerHTML=VIEWS.map(function(v){return '<button data-v="'+v[0]+'" aria-current="'+(v[0]===view)+'">'+v[1]+'</button>';}).join('');
+  Array.prototype.forEach.call($('nav').querySelectorAll('button'),function(b){b.onclick=function(){go(b.getAttribute('data-v'));};});
+}
+function go(v){view=v;G={};nav();if(v==='letters')showLetters();if(v==='first')startFirst();if(v==='build')startBuild();if(v==='pairs')startPairs();}
+
+/* ---- Буквите ---- */
+function showLetters(){
+  var L=LETTERS[sel];
+  var ex=FIRST.filter(function(f){return f[0].charAt(0)===L.u;});
+  var demo=ex.map(function(e){return '<div class="demo"><span class="pic">'+e[1]+'</span><span class="w"><mark>'+e[0].charAt(0)+'</mark>'+esc(e[0].slice(1))+'</span></div>';}).join('');
+  $('main').innerHTML='<div class="card"><div class="row"><p class="hint">Натисни буква и чуй как звучи.</p></div>'
+   +'<div class="board">'+LETTERS.map(function(x,i){return '<button class="lt'+(i===sel?' sel':'')+'" data-i="'+i+'" style="--c:'+x.c+'"><span class="big">'+x.u+x.l+'</span><span class="snd">'+x.s+'</span></button>';}).join('')+'</div>'
+   +demo+'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.lt'),function(b){b.onclick=function(){sel=+b.getAttribute('data-i');say(LETTERS[sel].u);showLetters();};});
+  Array.prototype.forEach.call(document.querySelectorAll('.demo'),function(d,i){d.style.cursor='pointer';d.onclick=function(){say(ex[i][0]);};});
+}
+
+/* ---- Първи звук ---- */
+function startFirst(){G={rounds:shuffle(FIRST).slice(0,8),i:0,score:0,lock:false};roundFirst();}
+function roundFirst(){
+  if(G.i>=G.rounds.length){$('main').innerHTML=endCard(G.score,G.rounds.length);$('again').onclick=startFirst;return;}
+  var r=G.rounds[G.i],right=r[0].charAt(0);
+  var others=shuffle(LETTERS.map(function(x){return x.u;}).filter(function(u){return u!==right;})).slice(0,3);
+  var opts=shuffle(others.concat(right));G.wrong=0;G.lock=false;
+  $('main').innerHTML='<div class="card">'+dots(G.rounds.length,G.i)
+   +'<div class="stage"><div class="pic-big">'+r[1]+'</div><div class="word" id="wd">'+esc(r[0])+'</div></div>'
+   +'<p class="q" style="text-align:center">С кой звук започва думата?</p>'
+   +'<div class="opts">'+opts.map(function(u){return '<button class="opt" data-u="'+u+'" style="--c:'+COLOR[u]+'">'+u+'</button>';}).join('')+'</div></div>';
+  setTimeout(function(){say(r[0]);},250);
+  Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){
+    if(G.lock)return;var u=b.getAttribute('data-u');
+    if(u===right){G.lock=true;b.classList.add('right');if(G.wrong===0){G.score++;addStar(1);}
+      $('wd').innerHTML='<span style="color:var(--accent)">'+right+'</span>'+esc(r[0].slice(1));say(r[0]);
+      setTimeout(function(){G.i++;roundFirst();},1400);
+    }else{G.wrong++;b.disabled=true;b.classList.add('shake');}
+  };});
+}
+
+/* ---- Сглоби думата ---- */
+function startBuild(){G={rounds:shuffle(BUILD).slice(0,6),i:0,score:0};roundBuild();}
+function roundBuild(){
+  if(G.i>=G.rounds.length){$('main').innerHTML=endCard(G.score,G.rounds.length);$('again').onclick=startBuild;return;}
+  var r=G.rounds[G.i],w=r[0],letters=w.split('');
+  G.pos=0;G.err=0;G.used=[];
+  var order=shuffle(letters.map(function(c,i){return {c:c,i:i};}));
+  $('main').innerHTML='<div class="card">'+dots(G.rounds.length,G.i)
+   +'<div class="stage"><div class="pic-big">'+r[1]+'</div><button class="btn ghost" id="hear">Чуй думата</button></div>'
+   +'<p class="q" style="text-align:center">Подреди буквите по реда им в думата.</p>'
+   +'<div class="slots" id="slots">'+letters.map(function(){return '<div class="slot"></div>';}).join('')+'</div>'
+   +'<div class="tiles" id="tiles">'+order.map(function(o){return '<button class="tile" data-k="'+o.i+'" data-c="'+o.c+'" style="--c:'+COLOR[o.c]+'">'+o.c+'</button>';}).join('')+'</div></div>';
+  $('hear').onclick=function(){say(w);};
+  setTimeout(function(){say(w);},250);
+  Array.prototype.forEach.call(document.querySelectorAll('.tile'),function(b){b.onclick=function(){
+    if(G.pos>=w.length)return;var c=b.getAttribute('data-c');
+    if(c===w.charAt(G.pos)){
+      var s=$('slots').children[G.pos];s.textContent=c;s.className='slot full';s.style.setProperty('--c',COLOR[c]);
+      b.disabled=true;G.pos++;
+      if(G.pos===w.length){if(G.err===0){G.score++;addStar(1);}say(w);setTimeout(function(){G.i++;roundBuild();},1500);}
+    }else{G.err++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}
+  };});
+}
+
+/* ---- Двойки ---- */
+function startPairs(){
+  var cards=[];LETTERS.forEach(function(x){cards.push({t:x.u,k:x.u,c:x.c});cards.push({t:x.l,k:x.u,c:x.c});});
+  G={cards:shuffle(cards),open:[],done:0,moves:0,lock:false};drawPairs();
+}
+function drawPairs(){
+  if(G.done===8){$('main').innerHTML=endCard(8,8).replace('Верни отговори: 8 от 8','Ходове: '+G.moves);$('again').onclick=startPairs;return;}
+  $('main').innerHTML='<div class="card"><div class="row"><p class="hint" style="flex:1;min-width:180px">Намери голямата и малката буква. Например А и а.</p><span class="hint" style="font-variant-numeric:tabular-nums">Ходове: '+G.moves+'</span></div>'
+   +'<div class="mem">'+G.cards.map(function(c,i){var up=G.open.indexOf(i)>-1,dn=c.gone;
+     return '<button class="mc'+(dn?' done':up?' up':'')+'" data-i="'+i+'" style="--c:'+c.c+'" '+(dn?'disabled':'')+' aria-label="'+(up||dn?c.t:'Скрита карта')+'">'+(up||dn?c.t:'?')+'</button>';}).join('')+'</div></div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.mc'),function(b){b.onclick=function(){
+    if(G.lock)return;var i=+b.getAttribute('data-i');if(G.open.indexOf(i)>-1)return;
+    G.open.push(i);say(G.cards[i].t);
+    if(G.open.length===2){
+      G.moves++;var a=G.cards[G.open[0]],c=G.cards[G.open[1]];G.lock=true;drawPairs();G.lock=true;
+      setTimeout(function(){
+        if(a.k===c.k){a.gone=c.gone=true;G.done++;addStar(1);}
+        G.open=[];G.lock=false;drawPairs();
+      },900);
+    }else drawPairs();
+  };});
+}
+
+try{window.speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+view='first';startFirst();
+pickVoice();setTimeout(pickVoice,1500);
+</script>
+
+</body></html>
